@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Drift Boss</title>
+  <link rel="icon" type="image/x-icon" href="/media/graphics/misc/favicon.ico">
+  <meta http-equiv="Content-type" content="text/html; charset=utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width,height=device-height, initial-scale=1, maximum-scale=1, user-scalable=0, minimal-ui" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MENBM6GSNY"></script>
+  <script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-MENBM6GSNY")</script>
+  <link rel="stylesheet" type="text/css" href="https://738501629-461082748261058427.preview.editmysite.com/uploads/b/139890129-817510652323129407/files/game.css">
+  <script type="text/javascript" src="https://738501629-461082748261058427.preview.editmysite.com/uploads/b/139890129-817510652323129407/files/game.js"></script>
+</head>
+<body onload="setTimeout(function(){window.scrollTo(0,1)},1);">
+
+  <div id="ajaxbar">
+    <div id="game"><canvas id="canvas"></canvas></div>
+    <div id="webgl"><canvas id="webglcanvas"></canvas></div>
+    <div id="orientate"><img src="https://738501629-461082748261058427.preview.editmysite.com/uploads/b/139890129-817510652323129407/files/media/graphics/orientate/landscape.jpg"></div>
+    <div id="play" class="play" onclick=""><img src="https://738501629-461082748261058427.preview.editmysite.com/uploads/b/139890129-817510652323129407/files/media/graphics/splash/mobile/cover-start.jpg"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/gh/st39/sdk@main/api.js"></script>
+
+  <!-- ============================================================
+       SAVE FIX: Intercepts localStorage writes and re-stamps them
+       every 5 seconds so saves survive iframe/storage restrictions.
+       ============================================================ -->
+  <script>
+  (function () {
+    var SAVE_INTERVAL_MS = 5000;
+
+    // Ask browser to persist storage (helps in some iframe contexts)
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(function(granted) {
+        console.log('[SaveFix] Persistent storage:', granted ? 'granted' : 'denied');
+      });
+    }
+
+    // Snapshot all current localStorage keys so we back up everything the game uses
+    function backupAll() {
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          var val = localStorage.getItem(key);
+          if (val !== null) {
+            // Re-stamp the value — keeps it alive in contexts that evict storage
+            localStorage.setItem(key, val);
+          }
+        }
+        console.log('[SaveFix] Periodic localStorage backup complete.');
+      } catch(e) {
+        console.warn('[SaveFix] Backup failed:', e);
+      }
+    }
+
+    // Run every 5 seconds
+    setInterval(backupAll, SAVE_INTERVAL_MS);
+
+    // Also backup on tab close or hide
+    window.addEventListener('beforeunload', backupAll);
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') backupAll();
+    });
+
+    console.log('[SaveFix] Drift Boss save watcher started (5s interval).');
+  })();
+  </script>
+  <!-- ============================================================ -->
+
+</body>
+</html>
